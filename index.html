@@ -1503,7 +1503,8 @@ function computeGoalProjection(role){
   return {projected, N, cut, remainingMonths, loadedMonths, thresholdScore, eligibleCount:eligible.length, exclCount:N-eligible.length};
 }
 
-function goalCols(){
+function goalCols(loadedMonths){
+  const maxM = (loadedMonths && loadedMonths.length) ? Math.max(...loadedMonths) : '';
   const roleCols = state.role==='jigu'
     ? [
         {k:'dept', label:'부문명'},
@@ -1523,10 +1524,10 @@ function goalCols(){
   return [
     {k:'projOverallRank', label:'예상순위', num:true, cls:'col-rank'},
     ...roleCols,
-    {k:'currentAvg', label:'1~9월 KPI 평균', num:true},
+    {k:'currentAvg', label:`1~${maxM}월 KPI 평균`, num:true},
     {k:'projAvg', label:'예상 월평균', num:true},
     {k:'projPromoScore', label:'예상 최종 승급 KPI 점수', num:true},
-    {k:'projStatus', label:'예상 티어'},
+    {k:'projStatus', label:'예상 구간'},
     {k:'neededAvgLabel', label:`목표(${goalState.targetTier}%) 필요 월평균`},
   ];
 }
@@ -1569,7 +1570,7 @@ function goalTierBadge(p){
 }
 
 function renderGoalTable(meta){
-  const cols = goalCols();
+  const cols = goalCols(meta.loadedMonths);
   const head = document.getElementById('goalTableHead');
   head.innerHTML = cols.map(c=>{
     const extra = (c.num?'num ':'') + (c.cls||'');
