@@ -345,11 +345,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
-    <h1>2027년 승급 KPI 현황</h1>
-    <div class="login-sub" style="margin-top:16px; line-height:1.8;">
-      2026년 12월 31일부로<br>
-      2027년 승급 KPI 현황 제공 종료합니다.
+    <h1>2027년 승급 순위표</h1>
+    <div class="login-sub">사번과 생년월일을 입력해주세요</div>
+    <div class="login-field">
+      <label for="loginId">사번</label>
+      <input type="text" id="loginId" inputmode="numeric" autocomplete="off" placeholder="사번 입력">
     </div>
+    <div class="login-field">
+      <label for="loginDob">생년월일 (6자리, 예: 900101)</label>
+      <input type="text" id="loginDob" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 900101">
+    </div>
+    <button id="loginBtn">입장하기</button>
+    <div id="loginError"></div>
+    <div id="loginLoading" style="display:none;">확인 중...</div>
+    <div class="login-foot">등록된 사번/생년월일이 없으면 입장할 수 없습니다.<br>문의: 영업관리팀 이승진 대리(02-2075-1082)</div>
   </div>
   <button type="button" id="staffAccessBtn" class="staff-access-btn">🔒 Access</button>
 </div>
@@ -1691,6 +1700,7 @@ function showLoginScreen(msg){
   document.getElementById('mainApp').style.display = 'none';
   document.getElementById('noticeScreen').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginError').textContent = msg || '';
 }
 
 function showNoticeScreen(){
@@ -1733,8 +1743,25 @@ document.getElementById('noticeConfirmBtn').onclick = ()=>{
 };
 
 document.getElementById('logoutBtn').onclick = ()=>{
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginDob').value = '';
   showLoginScreen('');
 };
+
+document.getElementById('loginBtn').onclick = ()=>{
+  const emp = document.getElementById('loginId').value;
+  const dob = document.getElementById('loginDob').value;
+  if(!normalizeDigits(emp) || normalizeDigits(dob).length !== 6){
+    showLoginScreen('사번과 생년월일 6자리를 정확히 입력해주세요.');
+    return;
+  }
+  attemptLogin(emp, dob, false);
+};
+['loginId','loginDob'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') document.getElementById('loginBtn').click();
+  });
+});
 
 showLoginScreen('');
 </script>
